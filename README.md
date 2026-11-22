@@ -10,7 +10,7 @@ Here you will find all the documentation, source code, images, and models relate
 
 ## About VizDrive's Legacy
 
-VizDrive started in 2025, and now keeps thriving with the same young Panamanians that started the project. For this updated 2026 repository, we have kept ViZio's previous versions for better understanding and comparison from our engineering process.
+VizDrive started during January 2025, and now keeps thriving with the same young Panamanians that started the project. For this updated 2026 repository, we have kept ViZio's previous versions for better understanding and comparison from our engineering process.
 
 ![Team](./t-photos/teamphotowrosing.jpg)
 
