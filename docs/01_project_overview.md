@@ -77,7 +77,6 @@ This is the primary operational phase, running in a continuous **33 Hz** main lo
 
 Made with Mermaid for GitHub. Visit [Workflow Diagram](./../assets/flowcharts/) folder if the image is distorted or not seen.
 
-```mermaid
 graph TD
     %% Nodes
     Start([Start / Power On]) --> Setup[Setup: Init MPU6050, Pixy, Motors]
@@ -131,49 +130,6 @@ graph TD
     style TurnLogic fill:#C1E1C1,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5,color:black
     style EvadeLogic fill:#C1E1C1,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5,color:black
 
-```
-
-```mermaid
-graph TD
-    A[Detect Floor Color] --> B{Is it Lap 0?}
-    B -- Yes --> C[Define Direction:<br>Blue=Left, Orange=Right]
-    B -- No --> D[Use Pre-defined Direction]
-    C & D --> E[Measure Front Distance]
-    E --> F{Wall Close?}
-    F -- Yes --> G[Tight Maneuver:<br>Back up & Turn]
-    F -- No --> H[Open Maneuver:<br>Smooth Turn]
-    G & H --> I[Update Target Yaw <br>+/- 90 deg]
-    
-    %% Styling
-    style A fill:#ADD8E6,color:black
-    style B fill:#FFD700,color:black
-    style C fill:#FF6961,color:black
-    style D fill:#C1E1C1,color:black
-    style E fill:#ADD8E6,color:black
-    style F fill:#FFD700,color:black
-    style G fill:#FFB347,color:black
-    style H fill:#FFB347,color:black
-    style I fill:#90EE90,color:black
-```
-
-```mermaid
-graph TD
-    E_A["Detect Blocks with OpenMV"] --> E_B{"Color?"}
-    E_B -- Red --> E_C["Avoid to the RIGHT 'R'"]
-    E_B -- Verde --> E_D["Avoid to the LEFT 'G'"]
-    E_C --> E_E["Send through serial"]
-    E_D --> E_E
-    E_E --> E_F["When block exits ROI"]
-    E_F --> E_G["Send continue 'C'"]
-
-    %% Styling
-    style E_A fill:#ADD8E6,color:black
-    style E_C fill:#DC143C,color:black
-    style E_D fill:#008000,color:black
-    style E_E fill:#FFB347,color:black
-    style E_F fill:#ADD8E6,color:black
-    style E_G fill:#90EE90,color:black
-```
 Visit:
 
 [Main Workflow Diagram.png](./../assets/flowcharts/Workflow%20Diagram%20-%20Navigation.png)
