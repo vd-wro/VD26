@@ -93,7 +93,7 @@ VizDrive's mechanical design prioritizes precise and stable locomotion, integrat
 
 <img src="./../assets/model_photos/DifferentialCasing.png" width="500">
 
-* **Openable Hood**: a door type compartment was created to allow easy battery access and swapping, also permitting more flexible instalation and construction.
+* **Openable Hood**: a door type compartment was created to allow easy battery access and swapping, also permitting more flexible installation and construction.
 
 <img src="./../assets/model_photos/OpenHood.png" width="500">
 
