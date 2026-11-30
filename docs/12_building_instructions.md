@@ -154,7 +154,7 @@ Install these libraries via the **Arduino Library Manager** (`Sketch` ➔ `Inclu
 | `<Adafruit_Sensor.h>` | **Adafruit Unified Sensor** | Base unified sensor hardware abstraction layer required by Adafruit drivers. | [GitHub Repository](https://github.com/adafruit/Adafruit_Sensor) |
 | `<Adafruit_TCS34725.h>` | **Adafruit TCS34725** | Driver for the TCS34725 RGB color sensor. | [GitHub Repository](https://github.com/adafruit/Adafruit_TCS34725) |
 | `<Servo.h>` | **Servo** *(Built-in)* | Standard servo motor control library for pulse-width modulation (PWM). | *Built-in with Arduino Core* |
-| `<NewPing.h>` | **NewPing** | Optimized library for ultrasonic distance sensors (HC-SR04, SRF05, etc.). | [GitHub Repository](https://github.com/teckel12/arduino-new-ping) |
+| `<NewPing.h>` | **NewPing** | Optimized library for ultrasonic distance sensors (HC-SR04, SRF05, etc.). | [GitHub Repository](https://github.com/KurtE/NewPing) |
 
 **Code:**
 
