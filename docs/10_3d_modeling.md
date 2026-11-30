@@ -97,7 +97,7 @@ VizDrive's mechanical design prioritizes precise and stable locomotion, integrat
 
 <img src="./../assets/model_photos/OpenHood.png" width="500">
 
-* **Mass Support**: A countermass was placed in the front of the vehicle to improve the center of mass, giving front wheels more grip on the track; thus, making turns sharper.
+* **Mass Support**: A counter mass was placed in the front of the vehicle to improve the center of mass, giving front wheels more grip on the track; thus, making turns sharper.
 
 <img src="./../assets/model_photos/Mass.png" width="500">
 
