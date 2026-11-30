@@ -119,7 +119,7 @@ We provide two options for this process: manually soldering the PCB, or fabricat
 
 ### 2.7 Place Rear Electronics
 
-**Parts:** 2x Rear Ultrasonics, Custom PCB, Mega2560, Mega2560 Plaftorm.
+**Parts:** 2x Rear Ultrasonics, Custom PCB, Mega2560, Mega2560 Platform.
 
   <img src="./../assets/animations_graphics/AS9.png" width="500">
 
