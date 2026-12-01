@@ -18,7 +18,7 @@ VizDrive started during January 2025, and now keeps thriving with the same young
 
 VizDrive's core, ViZio, is an autonomous robot designed to navigate a closed-loop circuit, maintaining a stable trajectory with gyroscopic correction. It uses artificial vision, in conjunction with ultrasonic and color sensors, to detect walls and avoid obstacles.
 
-![Vizdrive Overview](./assets/hardware_photos/VizioIV.png)
+![Vizdrive Overview](./assets/hardware_photos/ViZioPhaseV.png)
 
 We are participating in the **Future Engineers Category** to develop our skills and demonstrate the capabilities of young Panamanians in a competitive field like robotics.
 
