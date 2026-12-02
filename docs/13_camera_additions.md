@@ -55,9 +55,9 @@ The core driving logic remains unchanged: whenever the camera detects an obstacl
 
 In the following table, you can observe the different obstacles and their ratios.
 
-||||
-|:---:|:---:|:---:|
 |5 cm obstacle|10 cm obstacle (normal)|15 cm obstacle|
+|:---:|:---:|:---:|
+|Aprox. ratio after correction: 10.0|Aprox. ratio after correction: 20.0|Aprox. ratio after correction: 30.0|
 |<img src="./../assets/animations_graphics/WideCamera2.png" width="250">|<img src="./../assets/animations_graphics/WideCamera3.png" width="250">|<img src="./../assets/animations_graphics/WideCamera4.png" width="250">|
 
 
