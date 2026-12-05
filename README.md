@@ -73,10 +73,11 @@ You can use this index to navigate through our robot's documentation. Each docum
   * User manual for robot's operation and calibration.
   * Summarized documentation and additional relevant resources and materials.
   * Highlighted technical issues and applied fixes.
-* [**12. Building Instructions**](./docs/12_building_instruction.md)
+* [**12. Building Instructions**](./docs/12_building_instructions.md)
   * Visual resources and explanations for ViZio's construction.
   * Construction animations and renders.
-
+* [**13. Camera Additions**](./docs/13_camera_additions.md)
+  * New features for the additional WRO challenge rule.
 ---
 
 ## ViZio Versions
