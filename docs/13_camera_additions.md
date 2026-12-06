@@ -180,3 +180,7 @@ void forceRecentre() {
   forceCorrection = true;
 }
 ```
+You can find additional challenge codes here:
+* [Autonomous Driving (Obstacle Avoidance)](./../src/main_control/AdditionalChallenges/Challenge.ino)
+* [Autonomous Driving (No Obstacle Avoidance)](./../src/main_control/AdditionalChallenges/Open.ino)
+* [Camera Program](./../src/computer_vision/AdditionalChallenges/main.py)
