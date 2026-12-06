@@ -184,3 +184,7 @@ You can find additional challenge codes here:
 * [Autonomous Driving (Obstacle Avoidance)](./../src/main_control/AdditionalChallenges/Challenge.ino)
 * [Autonomous Driving (No Obstacle Avoidance)](./../src/main_control/AdditionalChallenges/Open.ino)
 * [Camera Program](./../src/computer_vision/AdditionalChallenges/main.py)
+
+And a demonstration video:
+
+[![Additional Challenge Video](https://img.youtube.com/vi/EVXwt-c362g/0.jpg)](https://www.youtube.com/watch?v=EVXwt-c362g)
