@@ -14,7 +14,7 @@ For the Open Round, we adjusted our strategy because touching the outermost wall
 
 Previous versions of the robot share the same Open Round code and behavior; however, ViZio V3 now is able to navigate trough tighter spaces with the variable center.
 
-[![Obstacle Challenge Video1](https://img.youtube.com/vi/Y4y8UubQgvo/0.jpg)](https://www.youtube.com/watch?v=Y4y8UubQgvo)
+[![Open Challenge Video1](https://img.youtube.com/vi/Y4y8UubQgvo/0.jpg)](https://www.youtube.com/watch?v=Y4y8UubQgvo)
 
 ---
 
@@ -35,6 +35,10 @@ International event practice video:
 [![Obstacle Challenge Video3](https://img.youtube.com/vi/nUtFuM8RD_c/0.jpg)](https://www.youtube.com/watch?v=nUtFuM8RD_c)
 
 You can also check our YouTube channel for more Obstacle Challenge videos.
+
+## Additional Challenge Videos:
+
+[![Additional Challenge Video](https://img.youtube.com/vi/EVXwt-c362g/0.jpg)](https://www.youtube.com/watch?v=EVXwt-c362g)
 
 # Robot Animation Video
 
