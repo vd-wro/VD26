@@ -81,6 +81,7 @@ const int SERVO_RIGHT = SERVO_STRAIGHT + SERVO_MAX; // Maximum servo angle for e
 * **Operation**:
   * `steeringServo.write(angle);`: Sends the `angle` command to the servo using the `Servo.h` library.
   * `angle = constrain(angle, SERVO_LEFT, SERVO_RIGHT);`: The `angle` value is constrained to remain within `SERVO_LEFT` and `SERVO_RIGHT` boundaries.
+  * `DR == -1`: Whenever the DR variable (drive/reverse) is inverted, the robot will invert it's steering output, so that reverse PID is applied.
 * **Safety**: It is important to constrain the angle into the maximum boundaries. This prevents over-rotation and physical interference with the chassis.
 
 #### `void exitParking()`
