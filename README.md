@@ -112,6 +112,9 @@ All control and test codes are located in the `src/` folder.
 * [MPU Orientation Control (PID and Calibration)](./src/mpu_orientation_control/pid_gyroscope.ino)
 * [Computer Vision (PixyCam 2.1)](./src/computer_vision/computer_vision.ino)
 * [Sensors' Test Codes](./src/test_code/)
+* [Additional Challenge (Obstacle Avoidance)](./src/main_control/AdditionalChallenges/Challenge.ino)
+* [Additional Chalelnge (No Obstacle Avoidance)](./src/main_control/AdditionalChallenges/Open.ino)
+* [Additional Challenge (Camera Program)](./src/computer_vision/AdditionalChallenges/main.py)
 
 ---
 
