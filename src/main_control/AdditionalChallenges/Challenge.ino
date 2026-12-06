@@ -944,18 +944,16 @@ void keepOrientation() {
 }
 */
 
-bool suavizadoActivo = false;
-const float MAX_STEP_PER_CALL = 2.0;   // Máximo cambio de ángulo por ciclo mientras el flag está activo
+bool softActive = false;
+const float MAX_STEP_PER_CALL = 2.0;  
 
-// Llama a esta función cuando quieras iniciar un giro suave (ej. al detectar línea o cambiar objetivo)
 void activateSoftCorrection() {
-  suavizadoActivo = true;
+  softActive = true;
 }
 
-// Revisa si ya venció el tiempo del flag y lo apaga
 void updateSoftCorrectionFlag() {
-  if (suavizadoActivo && (getAbsoluteYawError() < 3.0)) {
-    suavizadoActivo = false;
+  if (softActive && (getAbsoluteYawError() < 3.0)) {
+    softActive = false;
   }
 }
 
@@ -970,12 +968,10 @@ void keepOrientation() {
   float targetCorrection = (float)SERVO_STRAIGHT - (Kp * error + Kd * derivative);
 
   int correction;
-  if (suavizadoActivo) {
-    // Suaviza el movimiento del servo mientras el flag está encendido
+  if (softActive) {
     float delta = constrain(targetCorrection - prevCorrection, -MAX_STEP_PER_CALL, MAX_STEP_PER_CALL);
     correction = (int)roundf(prevCorrection + delta);
   } else {
-    // Respuesta directa del PID una vez que se apaga el flag
     correction = (int)roundf(targetCorrection);
   }
 
@@ -1051,7 +1047,7 @@ void findCenter() {
     int c_cm;
     int angle;
 
-    suavizadoActivo = false;
+    softActive = false;
     
     delay(75);
     
