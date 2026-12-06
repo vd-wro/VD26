@@ -38,6 +38,8 @@ You can also check our YouTube channel for more Obstacle Challenge videos.
 
 ## Additional Challenge Videos:
 
+Obstacle challenge round with variable obstacle height.
+
 [![Additional Challenge Video](https://img.youtube.com/vi/EVXwt-c362g/0.jpg)](https://www.youtube.com/watch?v=EVXwt-c362g)
 
 # Robot Animation Video
