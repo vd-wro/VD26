@@ -155,7 +155,7 @@ For the 2026 season, rules were changed to incorporate a required engineering jo
 |                                                       |                                                              |                                                        |
 |:-----------------------------------------------------:|:-----------------------------------------------------------:|:-------------------------------------------------------:|
 | <img src="./t-photos/Alex05.png" width="250">       | <img src="./t-photos/Ais05.png" width="250"> | <img src="./t-photos/Carlo05.png" width="250">             |
-| [**ALEXIS PALACIOS NG**](./t-photos/meet_the_team/Alexis.md) <br> *Software Engineer*       | [**AISLINN CHAWLA ARORA**](./t-photos/meet_the_team/Aislinn.md) <br> *Logistics and Creativity*        |  [**CARLO HO NG**](./t-photos/meet_the_team/Carlo.md) <br> *Hardware Engineer*   |
+| [**ALEXIS PALACIOS NG**](./t-photos/meet_the_team/Alexis.md) <br> *Software Engineer*       | [**AISLINN CHAWLA ARORA**](./t-photos/meet_the_team/Aislinn.md) <br> *Documentation, Logistics and Creativity*        |  [**CARLO HO NG**](./t-photos/meet_the_team/Carlo.md) <br> *Hardware Engineer*   |
 Sensor Integration, <br>Firmware Architecture, <br>Code Logic, <br>Error Management, <br>Data Analysis, <br>GitHub Repository | Engineering Journal, <br>Drafting, <br>GitHub Repository, <br>Soldering, <br>Photography and Film, <br>Competition Planning|  Construction, <br>Wiring, <br>Circuit and PCB Design, <br>Power Management, <br>3D Modeling and Planning, <br>Animation, Illustration, Editing  |
 
 ---
