@@ -19,7 +19,7 @@ ADDITIONAL CHALLENGE CODE
 // DC motor PWM pins
 #define MOTOR_INA_PWM 5
 #define MOTOR_INB_PWM 4
-float speedBoost = 0.84 ; //0.7 OG, 0.75
+float speedBoost = 0.88 ; //0.7 OG, 0.75
 int motorSpeed = int(175 * (speedBoost)); //175
 int parkingSpeed = int(140 * (speedBoost)); //155
 int parkingReverseSpeed = int(80 * (speedBoost)); //155
@@ -140,7 +140,7 @@ char visionCommand = 'C'; // Estado actual de la cámara
 // 6. State Logic
 
 unsigned int lapTurnCount = 0;
-int lapFinishedNumber = 4; // variables for lap counting
+int lapFinishedNumber = 12; // variables for lap counting
 #define CrashCondition lapTurnCount == 1 || /*lapTurnCount == 2 ||*/ lapTurnCount == 4 || lapTurnCount == 8 || /*lapTurnCount == 10 ||*/ lapTurnCount == 12
 
 bool parkingMode = false, SystemShutdown = false; // variables for parking and shutdown
@@ -194,11 +194,11 @@ void setup() {
   stopMotors();
   while(1){
 
-  }
   
-  direction = -1;
-  parkingManeuver();
-  */
+  
+  direction = 1;
+  parkingManeuver();*/
+  
   
 }
  
@@ -216,6 +216,7 @@ void loop() {
   keepOrientation();  
  
  /* if (lapTurnCount > 0) */recentreIfNeeded();  // avoid walls with ultrasonic sensors
+  //constrainYaw();
  
   if (detectFloorColor()) handleColorAction();  // detect color lines on the floor for turns
   if (turningInProgress) completedTurn(); // function to detect completed turns
@@ -377,7 +378,7 @@ void initOrientation() {
   Serial.println("MPU6050 initialized succesfully.");
   mpu.setAccelerometerRange(MPU6050_RANGE_8_G);  // sets the accelerometer's measurement range to ±8g
   mpu.setGyroRange(MPU6050_RANGE_250_DEG); // sets the gyroscope's measurement range to ±500 degrees/second.
-  mpu.setFilterBandwidth(MPU6050_BAND_184_HZ); // configures the DLPF bandwidth to 94 Hz, to reduce high-frequency noise.
+  mpu.setFilterBandwidth(MPU6050_BAND_21_HZ); // configures the DLPF bandwidth to 94 Hz, to reduce high-frequency noise.
   delay(250); // brief pause for stabilization
  
   // MPU6050 calibration
@@ -624,212 +625,682 @@ void parkingManeuver() {
     yaw = turnTargetYaw;  // resets the yaw
     delay(500);
 
-    if (direction == +1) {  // NEAR ===================================================== PP1
-      int d1 = sonarLeft.convert_cm(sonarLeft.ping_median(5));
-      delay(100);
-      driveTriangleLeg(d1 - 72, 75, +1);
+    if (direction == +1) { //NEAR =======================================================================================================PP1
+        int distance = sonarLeft.convert_cm(sonarLeft.ping_median(5));
+        int a_cm = (distance - 72);
+        int b_cm = 75;
+        int c_cm;
+        int angle;
+        int turnDirection;
 
-      driveForward(parkingSpeed);
-      encoderDelayOrientation(38);
-      stopBrake();
-      setSteeringAngle(SERVO_STRAIGHT);
+        delay(100);
+        driveForward(parkingSpeed);
 
-      int d2 = sonarRight.convert_cm(sonarRight.ping_median(5));
-      driveTriangleLeg(d2 - 60, 34, -1);
-
-      driveForward(parkingSpeed);
-      encoderDelayOrientation(35);
-      stopBrake();
-      delay(500);
-
-      setSteeringAngle(SERVO_STRAIGHT - 3);
-      delay(500);
-      driveBackward(parkingReverseSpeed);
-      DR = -1;
-      encoderDelayOrientation(54);
-      DR = 1;
-      stopBrake();
-      delay(500);
-
-      int distance = sonarLeft.convert_cm(sonarLeft.ping_median(5));
-      Serial.println(distance);
-      int dif = 0;
-      if (distance > 20 && distance < 24) {
-        dif = distance - 24;
-      } else if (distance > 24 && distance < 28) {
-        delay(300);
-      } else if (distance >= 28) {
-        dif = 1;
-        if (distance >= 31) {
-          dif = 2;
-          driveForward(90);
-          encoderDelayOrientation(1);
-          stopMotors();
-          delay(100);
+        Serial.print(a_cm);
+        Serial.println(" - Step1Done (a_cm)...");
+        // Checking turn direction
+        if  (a_cm > 0) { // Close to wall
+          c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculates the amount of pulses for diagonal movement
+          turnDirection = 1;
         }
-        delay(300);
-      }
-      Serial.println(dif);
-
-      alignReverseIntoSlot(true, dif);
-      while (1);  // stops the program
-
-    } else if (direction == -1) {  // FAR ==================================================== PP2
-      int d1 = sonarRight.convert_cm(sonarRight.ping_median(5));
-      delay(100);
-      driveTriangleLeg(d1 - 76, 77, +1);
-
-      driveForward(parkingSpeed);
-      encoderDelayOrientation(34);
-      stopBrake();
-      delay(100);
-      setSteeringAngle(SERVO_STRAIGHT);
-
-      int d2 = sonarLeft.convert_cm(sonarLeft.ping_median(5));
-      driveTriangleLeg(d2 - 57, 43, -1);
-
-      driveForward(parkingSpeed);
-      encoderDelayOrientation(34);
-      stopBrake();
-      delay(500);
-
-      int distance = sonarRight.convert_cm(sonarRight.ping_median(5));
-      Serial.println(distance);
-      int dif = 0;
-      if (distance > 20 && distance < 24) {
-        dif = distance - 24;
-        delay(100);
-        driveForward(90);
-        encoderDelayOrientation(2);
-        stopMotors();
-        delay(300);
-      } else if (distance > 24 && distance < 28) {
-        delay(100);
-        driveForward(90);
-        encoderDelayOrientation(2);
-        stopMotors();
-        delay(300);
-      } else if (distance >= 28) {
-        dif = 1;
-        if (distance >= 31) {
-          dif = 2;
+        else if (a_cm < 0){ // Far from wall
+          c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculates the amount of pulses for diagonal movement
+          turnDirection = -1;
+        } else { 
+          c_cm = b_cm; // No amount of diagonal movement
+          turnDirection = 0;
         }
-        delay(100);
-        driveForward(90);
-        encoderDelayOrientation(3);
-        stopMotors();
-        delay(300);
-      } else {
-        delay(100);
-        driveForward(90);
-        encoderDelayOrientation(2);
-        stopMotors();
-        delay(300);
-      }
-      Serial.println(dif);
+        Serial.print("TurnDirection: ");
+        Serial.print(turnDirection);
+        Serial.print(" --- c_cm: ");
+        Serial.print(c_cm);
+        Serial.println(" - Step2Done");
 
-      alignReverseIntoSlot(false, dif);
-      while (1);  // stops the program
+        if (turnDirection != 0) { // If diagonal movement is required
+          float tangent = ((float)abs(a_cm)/b_cm); // Calculate tangent
+          Serial.print("Tan: ");
+          Serial.print(tangent);
+          angle = (int)(atan(tangent) * (180.0 / M_PI)); // Calculate required turn angle
+          Serial.print(" --- TanAngle: ");
+          Serial.print(angle);
+          turnTargetYaw = (turnTargetYaw + (angle*direction*turnDirection));  // Sets the target yaw to the required angle, according to direction required to turn
+          setTargetYaw(turnTargetYaw); // Applies the target yaw
+          Serial.print("TargetYaw: ");
+          Serial.print(turnTargetYaw);
+        } else { // No angle was required
+          Serial.print(" - No angle required - ");
+        }
+
+        Serial.println(" --- Step3Done");
+        // Parking
+        driveForward(parkingSpeed);
+        Serial.println("Accelerating");
+
+        encoderDelayOrientation(c_cm); // Waits until the defined distance is complete
+        stopBrake();  // Stops the motors
+
+        if (turnDirection != 0) { // Resets angles when distance is complete
+          turnTargetYaw = (turnTargetYaw - (angle*direction*turnDirection));  // Resets the target yaw
+          setTargetYaw(turnTargetYaw); // Applies the target yaw
+        }
+          
+        driveForward(parkingSpeed);
+
+        encoderDelayOrientation(38); // Waits until the defined distance is complete
+        stopBrake();  // Stops the motors
+
+        setSteeringAngle(SERVO_STRAIGHT); // Resets Servo Angle
+        
+        //Defining math variables
+        distance = sonarRight.convert_cm(sonarRight.ping_median(5));
+        a_cm = (distance - 59);
+        b_cm = 34;
+        c_cm;
+        angle;
+        turnDirection;
+
+        Serial.print(a_cm);
+        Serial.println(" - Step1Done (a_cm)...");
+        // Checking turn direction
+        if  (a_cm > 0) { // Close to wall
+          c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculates the amount of pulses for diagonal movement
+          turnDirection = -1;
+        }
+        else if (a_cm < 0){ // Far from wall
+          c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculates the amount of pulses for diagonal movement
+          turnDirection = 1;
+        } else { 
+          c_cm = b_cm; // No amount of diagonal movement
+          turnDirection = 0;
+        }
+        Serial.print("TurnDirection: ");
+        Serial.print(turnDirection);
+        Serial.print(" --- c_cm: ");
+        Serial.print(c_cm);
+        Serial.println(" - Step2Done");
+
+        if (turnDirection != 0) { // If diagonal movement is required
+          float tangent = ((float)abs(a_cm)/b_cm); // Calculate tangent
+          Serial.print("Tan: ");
+          Serial.print(tangent);
+          angle = (int)(atan(tangent) * (180.0 / M_PI)); // Calculate required turn angle
+          Serial.print(" --- TanAngle: ");
+          Serial.print(angle);
+          turnTargetYaw = (turnTargetYaw + (angle*direction*turnDirection));  // Sets the target yaw to the required angle, according to direction required to turn
+          setTargetYaw(turnTargetYaw); // Applies the target yaw
+          Serial.print("TargetYaw: ");
+          Serial.print(turnTargetYaw);
+        } else { // No angle was required
+          Serial.print(" - No angle required - ");
+        }
+
+        Serial.println(" --- Step3Done");
+        // Parking
+        driveForward(parkingSpeed);
+        Serial.println("Accelerating");
+
+        encoderDelayOrientation(c_cm); // Waits until the defined distance is complete
+        stopBrake();  // Stops the motors
+
+        if (turnDirection != 0) { // Resets angles when distance is complete
+          turnTargetYaw = (turnTargetYaw - (angle*direction*turnDirection));  // Resets the target yaw
+          setTargetYaw(turnTargetYaw); // Applies the target yaw
+        }
+          
+        driveForward(parkingSpeed);
+        
+        encoderDelayOrientation(35); // Waits until the defined distance is complete
+        stopBrake();
+        safeDelay(500);
+        setSteeringAngle(SERVO_STRAIGHT-3); // Resets Servo Angle
+        safeDelay(500);
+        driveBackwardSlow(BackSlow1);
+        DR = -1;           
+        encoderDelayOrientation(62); // Waits until the defined distance is complete (antes era 54)
+        DR = 1;  
+        stopBrake();  // stops the motors
+        safeDelay(500);
+
+        // Al movimiento de aquí arriba, eliminar unos 5 pulsos.
+        stopBrake();  // stops the motors
+        safeDelay(800);
+
+        distance = sonarLeft.convert_cm(sonarLeft.ping_median(5));
+        safeDelay(200);
+
+        int dif = 0;
+        int difDis = 0;
+
+        if (distance >= 21 && distance <= 24) {
+          dif = distance - 24;
+          delay(200);
+          // difDis = 0;
+        } else if (distance > 24 && distance < 27) {
+          difDis = 2;
+          // dif = 0;
+        } else if (distance >= 27) {
+          dif = 2;
+          difDis = 2;
+        } else if (distance >= 29) {
+          dif = 3;
+          difDis = 2;
+        } else {
+          difDis = -2;
+          // dif = 0;
+        }
+
+        Serial.println(dif);
+        Serial.println(difDis);
+        safeDelay(350);
+
+        // Misma maniobra, con correcciones:
+        // Avanza hacia adelante con una corrección (si está cerca, no avanza tanto (o avanza menos); si está lejos, avanza más pulsos)
+        driveForward(80);
+        encoderDelayOrientation(10+difDis); // 13 es 7 + los 5 que se eliminaron arriba
+        stopBrake();
+        safeDelay(500);
+
+        // Se mete al parking
+        steeringServo.write(SERVO_STRAIGHT-55);
+        safeDelay(500);
+        driveBackwardSlow(BackSlow1);
+        encoderDelay(23+dif);
+        stopBrake();
+        safeDelay(500);
+
+        steeringServo.write(SERVO_STRAIGHT+55);
+        safeDelay(500);
+        driveBackwardSlow(BackSlow2);
+        while (getAbsoluteYawError() > 22) {
+          safeDelay(20);
+        }
+        driveBackwardSlow(BackSlow1);
+        while(getAbsoluteYawError() > 5) {
+          safeDelay(20);
+        }
+
+        delay(50);
+        stopBrake();
+        delay(300);
+        setSteeringAngle(SERVO_STRAIGHT);
+        while (1);
+
+
+    } else if (direction == -1) { //far ==========================================================================================pp2
+        int distance = sonarRight.convert_cm(sonarRight.ping_median(5));
+      
+        int a_cm = (distance - 76);
+        int b_cm = 77;
+        int c_cm;
+        int angle;
+        int turnDirection;
+
+        delay(100);
+        driveForward(parkingSpeed);
+
+        Serial.print(a_cm);
+        Serial.println(" - Step1Done (a_cm)...");
+        // Checking turn direction
+        if  (a_cm > 0) { // Close to wall
+          c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculates the amount of pulses for diagonal movement
+          turnDirection = 1;
+        }
+        else if (a_cm < 0){ // Far from wall
+          c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculates the amount of pulses for diagonal movement
+          turnDirection = -1;
+        } else { 
+          c_cm = b_cm; // No amount of diagonal movement
+          turnDirection = 0;
+        }
+        Serial.print("TurnDirection: ");
+        Serial.print(turnDirection);
+        Serial.print(" --- c_cm: ");
+        Serial.print(c_cm);
+        Serial.println(" - Step2Done");
+
+        if (turnDirection != 0) { // If diagonal movement is required
+          float tangent = ((float)abs(a_cm)/b_cm); // Calculate tangent
+          Serial.print("Tan: ");
+          Serial.print(tangent);
+          angle = (int)(atan(tangent) * (180.0 / M_PI)); // Calculate required turn angle
+          Serial.print(" --- TanAngle: ");
+          Serial.print(angle);
+          turnTargetYaw = (turnTargetYaw + (angle*direction*turnDirection));  // Sets the target yaw to the required angle, according to direction required to turn
+          setTargetYaw(turnTargetYaw); // Applies the target yaw
+          Serial.print("TargetYaw: ");
+          Serial.print(turnTargetYaw);
+        } else { // No angle was required
+          Serial.print(" - No angle required - ");
+        }
+
+        Serial.println(" --- Step3Done");
+        // Parking
+        driveForward(parkingSpeed);
+        Serial.println("Accelerating");
+
+        encoderDelayOrientation(c_cm); // Waits until the defined distance is complete
+        stopBrake();  // Stops the motors
+
+        if (turnDirection != 0) { // Resets angles when distance is complete
+          turnTargetYaw = (turnTargetYaw - (angle*direction*turnDirection));  // Resets the target yaw
+          setTargetYaw(turnTargetYaw); // Applies the target yaw
+        }
+          
+        driveForward(parkingSpeed);
+
+        encoderDelayOrientation(31); // Waits until the defined distance is complete
+        stopBrake();  // Stops the motors
+
+        delay(100);
+        setSteeringAngle(SERVO_STRAIGHT);
+        
+        // Defines math variables
+        distance = sonarLeft.convert_cm(sonarLeft.ping_median(5));
+        a_cm = distance - 56;
+        b_cm = 43;
+        c_cm;
+        angle;
+        turnDirection;
+        
+        Serial.print(a_cm);
+        Serial.println(" - Step1Done");
+
+        if  (a_cm > 0) { // Far from parking
+          c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculating diagonal distance
+          turnDirection = -1;
+        }
+        else if (a_cm < 0){ // Near to parking
+          c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculating diagonal distance
+          turnDirection = 1;
+        } else { // Perfect distance
+          c_cm = b_cm; // No diagonal distance
+          turnDirection = 0;
+        }
+        Serial.print("TurnDirection: ");
+        Serial.print(turnDirection);
+        Serial.print(" --- c_cm: ");
+        Serial.print(c_cm);
+        Serial.println(" - Step2Done");
+
+        if (turnDirection != 0) { // If diagonal movement is required
+          float tangent = ((float)abs(a_cm)/b_cm); // Calculates tanglent
+          Serial.print("Tan: ");
+          Serial.print(tangent);
+          angle = (int)(atan(tangent) * (180.0 / M_PI)); // Calculates required steering angle
+          Serial.print(" --- TanAngle: ");
+          Serial.print(angle);
+          turnTargetYaw = (turnTargetYaw + (angle*direction*turnDirection));  // Sets the target yaw to required angle, according to direction
+          setTargetYaw(turnTargetYaw); // Applies target yaw
+          Serial.print(" - TargetYaw: ");
+          Serial.print(turnTargetYaw);
+        } else { // No angle was required
+          Serial.print(" - No angle required - ");
+        }
+        Serial.println(" --- Step3Done");
+        // Parking
+        driveForward(parkingSpeed);
+        Serial.print("accelerating"); 
+
+        encoderDelayOrientation(c_cm); // Waits until the defined distance is complete
+        //digitalWrite(ledPin, LOW);
+        stopBrake();  // stops the motors
+
+        if (turnDirection != 0) {
+          turnTargetYaw = (turnTargetYaw - (angle*direction*turnDirection));  // sets the target yaw to ± 90°, according to direction
+          setTargetYaw(turnTargetYaw);
+        }
+        // Distance to travel for block signature
+
+        driveForward(parkingSpeed);
+        encoderDelayOrientation(31); // Waits until the defined distance is complete (antes 34 igual que arriba)
+
+        //encoderDelayOrientation(requiredDistanceForSignature); // Waits until the defined distance is complete
+        stopBrake();  // stops the motors
+        delay(500);
+      
+        // Al movimiento de aquí arriba, eliminar unos 5 pulsos.
+
+        stopBrake();  // stops the motors
+        delay(800);
+
+        distance = sonarRight.convert_cm(sonarRight.ping_median(5));
+        safeDelay(200);
+
+        int dif = 0;
+        int difDis = 0;
+
+        if (distance >= 21 && distance <= 24) {
+          dif = distance - 24;
+          safeDelay(200);
+          // difDis = 0;
+        } else if (distance > 24 && distance < 27) {
+          difDis = 2;
+          // dif = 0;
+        } else if (distance >= 27) {
+          dif = 2;
+          difDis = 2;
+        } else if (distance >= 29) {
+          dif = 3;
+          difDis = 2;
+        } else {
+          difDis = -2;
+          // dif = 0;
+        }
+
+        Serial.println(dif);
+        Serial.println(difDis);
+        safeDelay(350);
+
+        // Misma maniobra, con correcciones:
+        // Avanza hacia adelante con una corrección (si está cerca, no avanza tanto (o avanza menos); si está lejos, avanza más pulsos)
+        driveForward(80);
+        encoderDelayOrientation(10+difDis); // 13 es 7 + los 5 que se eliminaron arriba
+        stopBrake();
+        safeDelay(500);
+
+        // Se mete al parking
+        steeringServo.write(SERVO_STRAIGHT+55);
+        safeDelay(500);
+        driveBackwardSlow(BackSlow1);
+        encoderDelay(21+dif);
+        stopBrake();
+        safeDelay(500);
+
+        steeringServo.write(SERVO_STRAIGHT-55);
+        safeDelay(500);
+        driveBackwardSlow(BackSlow2);
+        while (getAbsoluteYawError() > 22) {
+          safeDelay(20);
+        }
+        driveBackwardSlow(BackSlow1);
+        while(getAbsoluteYawError() > 5) {
+          safeDelay(20);
+        }
+
+        delay(50);
+        stopBrake();
+        delay(300);
+        setSteeringAngle(SERVO_STRAIGHT);
+        while (1);
     }
   }
-
+  
   setSteeringAngle(SERVO_STRAIGHT);
   delay(700);
-  DR = -1;
+  DR = -1;    
   driveBackward(parkingSpeed);
   safeDelayOrientation(4000);
   stopBrake();
-  DR = 1;
-  setSteeringAngle(SERVO_STRAIGHT);
+  DR = 1; 
+  setSteeringAngle(SERVO_STRAIGHT);   
   delay(1000);
   turnTargetYaw = 0;
   yaw = turnTargetYaw;
   delay(300);
 
-  // The parking is near ====================================================================== PP3
+  // The parking is near =======================================================================================================================pp3
   if (direction == 1) {
-    setSteeringAngle(SERVO_STRAIGHT);
-    int d1 = sonarLeft.convert_cm(sonarLeft.ping_median(5));
-    driveTriangleLeg(d1 - 24, 75, +1);
-
-    driveForward(parkingSpeed);
-    encoderDelayOrientation(57);
-    stopBrake();
-    delay(100);
-
+    setSteeringAngle(SERVO_STRAIGHT); // Resets Servo Angle
+    //Defining math variables
     int distance = sonarLeft.convert_cm(sonarLeft.ping_median(5));
-    Serial.println(distance);
-    int dif = 0;
-    if (distance > 20 && distance < 24) {
-      dif = distance - 24;
-    } else if (distance > 24 && distance < 28) {
-      delay(100);
-    } else if (distance >= 28) {
-      dif = 1;
-      if (distance >= 31) {
-        dif = 2;
-        delay(100);
-        driveForward(90);
-        encoderDelayOrientation(1);
-      }
-      stopMotors();
-      delay(300);
+    int a_cm = distance - 24;
+    int b_cm = 75;
+    int c_cm;
+    int angle;
+    int turnDirection;
+
+    Serial.print(a_cm);
+    Serial.println(" - Step1Done (a_cm)...");
+    // Checking turn direction
+    if  (a_cm > 0) { // Close to wall
+      c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculates the amount of pulses for diagonal movement
+      turnDirection = 1;
     }
+    else if (a_cm < 0){ // Far from wall
+      c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculates the amount of pulses for diagonal movement
+      turnDirection = -1;
+    } else { 
+      c_cm = b_cm; // No amount of diagonal movement
+      turnDirection = 0;
+    }
+    Serial.print("TurnDirection: ");
+    Serial.print(turnDirection);
+    Serial.print(" --- c_cm: ");
+    Serial.print(c_cm);
+    Serial.println(" - Step2Done");
+
+    if (turnDirection != 0) { // If diagonal movement is required
+      float tangent = ((float)abs(a_cm)/b_cm); // Calculate tangent
+      Serial.print("Tan: ");
+      Serial.print(tangent);
+      angle = (int)(atan(tangent) * (180.0 / M_PI)); // Calculate required turn angle
+      Serial.print(" --- TanAngle: ");
+      Serial.print(angle);
+      turnTargetYaw = (turnTargetYaw + (angle*direction*turnDirection));  // Sets the target yaw to the required angle, according to direction required to turn
+      setTargetYaw(turnTargetYaw); // Applies the target yaw
+      Serial.print("TargetYaw: ");
+      Serial.print(turnTargetYaw);
+    } else { // No angle was required
+      Serial.print(" - No angle required - ");
+    }
+
+    Serial.println(" --- Step3Done");
+    // Parking
+    driveForward(parkingSpeed);
+    Serial.println("Accelerating");
+
+    encoderDelayOrientation(c_cm); // Waits until the defined distance is complete
+    stopBrake();  // Stops the motors
+
+    if (turnDirection != 0) { // Resets angles when distance is complete
+      turnTargetYaw = (turnTargetYaw - (angle*direction*turnDirection));  // Resets the target yaw
+      setTargetYaw(turnTargetYaw); // Applies the target yaw
+    }
+      
+    driveForward(parkingSpeed);
+    encoderDelayOrientation(45); // Waits until the defined distance is complete (antes 57)
+    stopBrake();  // stops the motors
+    safeDelay(100);
+
+    // Al movimiento de aquí arriba, eliminar unos 5 pulsos.
+    stopBrake();  // stops the motors
+    safeDelay(800);
+
+    distance = sonarLeft.convert_cm(sonarLeft.ping_median(5));
+    safeDelay(200);
+
+    int dif = 0;
+    int difDis = 0;
+
+    if (distance >= 21 && distance <= 24) {
+      dif = distance - 24;
+      safeDelay(200);
+      // difDis = 0;
+    } else if (distance > 24 && distance < 27) {
+      difDis = 2;
+      // dif = 0;
+    } else if (distance >= 27) {
+      dif = 2;
+      difDis = 2;
+    } else if (distance >= 29) {
+      dif = 3;
+      difDis = 2;
+    } else {
+      difDis = -2;
+      // dif = 0;
+    }
+
     Serial.println(dif);
+    Serial.println(difDis);
+    safeDelay(350);
 
-    alignReverseIntoSlot(true, dif, true);
-    while (1);  // stops the program
+    // Misma maniobra, con correcciones:
+    // Avanza hacia adelante con una corrección (si está cerca, no avanza tanto (o avanza menos); si está lejos, avanza más pulsos)
+    driveForward(80);
+    encoderDelayOrientation(13+difDis); // 13 es 7 + los 5 que se eliminaron arriba
+    stopBrake();
+    safeDelay(500);
+
+    // Se mete al parking
+    steeringServo.write(SERVO_STRAIGHT-55);
+    safeDelay(500);
+    driveBackwardSlow(BackSlow1);
+    encoderDelay(25+dif);
+    stopBrake();
+    safeDelay(500);
+
+    steeringServo.write(SERVO_STRAIGHT+55);
+    safeDelay(500);
+    driveBackwardSlow(BackSlow2);
+    while (getAbsoluteYawError() > 22) {
+      safeDelay(20);
+    }
+    driveBackwardSlow(BackSlow1);
+    while(getAbsoluteYawError() > 4) {
+      safeDelay(20);
+    }
+
+    delay(50);
+    stopBrake();
+    delay(300);
+    setSteeringAngle(SERVO_STRAIGHT);
+    while (1);
+
   }
-
-  // Parking is far ========================================================================== PP4
+  // Parking is far =======================================================================================================================pp4
   if (direction == -1) {
     delay(400);
     setSteeringAngle(SERVO_STRAIGHT);
-    int d1 = sonarRight.convert_cm(sonarRight.ping_median(5));
-    driveTriangleLeg(d1 - 29, 42, +1);
+    // Defines math variables
+    int distance = sonarRight.convert_cm(sonarRight.ping_median(5));
+    int a_cm = distance - 29;
+    int b_cm = 42;
+    int c_cm;
+    int angle;
+    int turnDirection;
+    
+    Serial.print(a_cm);
+    Serial.println(" - Step1Done");
+
+    if  (a_cm > 0) { // Far from parking
+      c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculating diagonal distance
+      turnDirection = 1;
+    }
+    else if (a_cm < 0){ // Near to parking
+      c_cm = sqrt(pow(a_cm, 2) + pow(b_cm, 2)); // Calculating diagonal distance
+      turnDirection = -1;
+    } else { // Perfect distance
+      c_cm = b_cm; // No diagonal distance
+      turnDirection = 0;
+    }
+    Serial.print("TurnDirection: ");
+    Serial.print(turnDirection);
+    Serial.print(" --- c_cm: ");
+    Serial.print(c_cm);
+    Serial.println(" - Step2Done");
+
+    if (turnDirection != 0) { // If diagonal movement is required
+      float tangent = ((float)abs(a_cm)/b_cm); // Calculates tanglent
+      Serial.print("Tan: ");
+      Serial.print(tangent);
+      angle = (int)(atan(tangent) * (180.0 / M_PI)); // Calculates required steering angle
+      Serial.print(" --- TanAngle: ");
+      Serial.print(angle);
+      turnTargetYaw = (turnTargetYaw + (angle*direction*turnDirection));  // Sets the target yaw to required angle, according to direction
+      setTargetYaw(turnTargetYaw); // Applies target yaw
+      Serial.print(" - TargetYaw: ");
+      Serial.print(turnTargetYaw);
+    } else { // No angle was required
+      Serial.print(" - No angle required - ");
+    }
+    Serial.println(" --- Step3Done");
+    // Parking
+    driveForward(parkingSpeed);
+    Serial.print("accelerating"); 
+
+    encoderDelayOrientation(c_cm); // Waits until the defined distance is complete
+    //digitalWrite(ledPin, LOW);
+    stopBrake();  // stops the motors
+
+    if (turnDirection != 0) {
+      turnTargetYaw = (turnTargetYaw - (angle*direction*turnDirection));  // sets the target yaw to ± 90°, according to direction
+      setTargetYaw(turnTargetYaw);
+    }
+    // Distance to travel for block signature
 
     driveForward(parkingSpeed);
-    encoderDelayOrientation(147);
-    stopBrake();
-    delay(500);
+    encoderDelayOrientation(140); // antes 147
 
-    int distance = sonarRight.convert_cm(sonarRight.ping_median(5));
-    Serial.println(distance);
-    delay(100);
+    //encoderDelayOrientation(requiredDistanceForSignature); // Waits until the defined distance is complete
+    stopBrake();  // stops the motors
+    safeDelay(500);
+
+    // Al movimiento de aquí arriba, eliminar unos 5 pulsos.
+
+    stopBrake();  // stops the motors
+    safeDelay(800);
+
+    distance = sonarRight.convert_cm(sonarRight.ping_median(5));
+    safeDelay(200);
+
     int dif = 0;
-    if (distance > 20 && distance < 24) {
+    int difDis = 0;
+
+    if (distance >= 21 && distance <= 24) {
       dif = distance - 24;
-    } else if (distance > 24 && distance < 28) {
-      delay(100);
-    } else if (distance >= 28) {
-      dif = 1;
-      if (distance >= 29) {
-        dif = 2;
-      }
-      if (distance >= 30) {
-        dif = 3;
-      }
-      delay(100);
+      safeDelay(200);
+      // difDis = 0;
+    } else if (distance > 24 && distance < 27) {
+      difDis = 2;
+      // dif = 0;
+    } else if (distance >= 27) {
+      dif = 2;
+      difDis = 2;
+    } else if (distance >= 29) {
+      dif = 3;
+      difDis = 2;
     } else {
-      delay(100);
-      driveForward(90);
-      encoderDelayOrientation(2);
-      stopMotors();
-      delay(300);
+      difDis = -2;
+      // dif = 0;
     }
 
-    driveForward(90);
-    encoderDelayOrientation(3);
-    stopMotors();
-    delay(300);
-
     Serial.println(dif);
+    Serial.println(difDis);
+    safeDelay(350);
 
-    alignReverseIntoSlot(false, dif);
-    while (1);  // stops the program
+    // Misma maniobra, con correcciones:
+    // Avanza hacia adelante con una corrección (si está cerca, no avanza tanto (o avanza menos); si está lejos, avanza más pulsos)
+    driveForward(80);
+    encoderDelayOrientation(11+difDis); // 13 es 7 + los 5 que se eliminaron arriba
+    stopBrake();
+    safeDelay(500);
+
+    // Se mete al parking
+    steeringServo.write(SERVO_STRAIGHT+55); 
+    safeDelay(500);
+    driveBackwardSlow(BackSlow1);
+    encoderDelay(22+dif);
+    stopBrake();
+    safeDelay(500);
+
+    steeringServo.write(SERVO_STRAIGHT-55);
+    safeDelay(500);
+    driveBackwardSlow(BackSlow2);
+    while (getAbsoluteYawError() > 22) {
+      safeDelay(20);
+    }
+    driveBackwardSlow(BackSlow1);
+    while(getAbsoluteYawError() > 3) {
+      safeDelay(20);
+    }
+
+    delay(50);
+    stopBrake();
+    delay(300);
+    setSteeringAngle(SERVO_STRAIGHT);
+    while (1);
   }
 }
-
 
 bool parkingManeuverBlockDetection() {
   delay(100);  
@@ -944,16 +1415,18 @@ void keepOrientation() {
 }
 */
 
-bool softActive = false;
-const float MAX_STEP_PER_CALL = 2.0;  
+bool suavizadoActivo = false;
+const float MAX_STEP_PER_CALL = 2.0;   // Máximo cambio de ángulo por ciclo mientras el flag está activo
 
+// Llama a esta función cuando quieras iniciar un giro suave (ej. al detectar línea o cambiar objetivo)
 void activateSoftCorrection() {
-  softActive = true;
+  suavizadoActivo = true;
 }
 
+// Revisa si ya venció el tiempo del flag y lo apaga
 void updateSoftCorrectionFlag() {
-  if (softActive && (getAbsoluteYawError() < 3.0)) {
-    softActive = false;
+  if (suavizadoActivo && (getAbsoluteYawError() < 3.0)) {
+    suavizadoActivo = false;
   }
 }
 
@@ -968,10 +1441,12 @@ void keepOrientation() {
   float targetCorrection = (float)SERVO_STRAIGHT - (Kp * error + Kd * derivative);
 
   int correction;
-  if (softActive) {
+  if (suavizadoActivo) {
+    // Suaviza el movimiento del servo mientras el flag está encendido
     float delta = constrain(targetCorrection - prevCorrection, -MAX_STEP_PER_CALL, MAX_STEP_PER_CALL);
     correction = (int)roundf(prevCorrection + delta);
   } else {
+    // Respuesta directa del PID una vez que se apaga el flag
     correction = (int)roundf(targetCorrection);
   }
 
@@ -1047,7 +1522,7 @@ void findCenter() {
     int c_cm;
     int angle;
 
-    softActive = false;
+    suavizadoActivo = false;
     
     delay(75);
     
@@ -1076,8 +1551,10 @@ void handleColorAction() {
     turningInProgress = true;
     digitalWrite(ledPin, HIGH); // turns on the LED for visualization of states
     forceRecentre();
-    safeDelayOrientation(400);
+    //constrainYaw();
+    encoderDelayOrientation(20);
     resetYawCorrection();
+    encoderDelayOrientation(15);    
     activateSoftCorrection();
     // Drives forward until the robot is near to the wall
     setSteeringAngle(SERVO_STRAIGHT);
@@ -1110,10 +1587,15 @@ void handleColorAction() {
     safeDelay(50);
 
     if (distance < 19 && distance != 0) {  // if the distance to the wall is short,
-      int correction = 19;
-
+      int correction;
+      if(CrashCondition){
+        correction = 22;
+      } else {
+        correction = 25;
+      }
       turnTargetYaw = (turnTargetYaw + ((turnAngle + correction) * -direction));  // sets the target yaw to ± 90°, according to direction
       setTargetYaw(turnTargetYaw);
+      lapTargetYaw = turnTargetYaw;
 
       setSteeringAngle(SERVO_STRAIGHT);
       safeDelay(50);
@@ -1130,6 +1612,7 @@ void handleColorAction() {
         completedTurn();  // verifies if the turn was completed
         safeDelay(5);   // safeDelay updates the orientation
       }
+      safeDelayOrientation(75);
       NewPing sonar = (direction < 0) ? sonarRight : sonarLeft; // according to the direction, decides which ultrasonic sensor to use
       int distance = getDistance(sonar);  // gets the distance to the wall, and acts accordingly
       bool needRecentre = false;
@@ -1160,7 +1643,7 @@ void handleColorAction() {
           Serial1.flush();
           lastTurnTime = micros();
           digitalWrite(ledPin, LOW); // turns off the LED for visualization of states
-          lapTargetYaw = turnTargetYaw;
+          //lapTargetYaw = turnTargetYaw;
           findCenter();
           driveForward(motorSpeed); // continues to drive forward
           return;
@@ -1169,14 +1652,20 @@ void handleColorAction() {
       lastTurnTime = micros();
       digitalWrite(ledPin, LOW); // turns off the LED for visualization of states
       Serial1.flush();
+      //lapTargetYaw = turnTargetYaw;
       //findCenter();
       return;
 
     } else {  // if the robot is far from the wall
-      int correction = 8;
-
+      int correction;
+      if(CrashCondition){
+        correction = 10; ////
+      } else {
+        correction = 8;
+      }
       turnTargetYaw = (turnTargetYaw + ((turnAngle + correction) * -direction));  // sets the target yaw to ± 90°, according to direction
       setTargetYaw(turnTargetYaw);
+      lapTargetYaw = turnTargetYaw;
 
       int angle = (direction < 0) ? SERVO_RIGHT+10 : SERVO_LEFT-10; // sets the servo angle according to the direction
       setSteeringAngle(SERVO_STRAIGHT); // drives backwards for 500 ms
@@ -1188,6 +1677,7 @@ void handleColorAction() {
       driveBackward(backwardSpeed); // drive backwards until the robot corrects its orientation
 
       while(turningInProgress) {  // while the robot is turning,
+        // keepOrientation();  // updates the orientation
         completedTurn();  // verifies if the turn was completed
         safeDelay(5);   // safeDelay updates the orientation
       }
@@ -1217,7 +1707,7 @@ void handleColorAction() {
           lastTurnTime = micros();
           digitalWrite(ledPin, LOW); // turns off the LED for visualization of states
           Serial1.flush();
-          lapTargetYaw = turnTargetYaw;
+          //lapTargetYaw = turnTargetYaw;
           findCenter();
           return;
         }
@@ -1233,7 +1723,7 @@ void handleColorAction() {
         lastTurnTime = micros();
         digitalWrite(ledPin, LOW); // turns off the LED for visualization of states
         Serial1.flush();
-        lapTargetYaw = turnTargetYaw;
+        //lapTargetYaw = turnTargetYaw;
         //findCenter();
         return;
       } else {
@@ -1244,7 +1734,7 @@ void handleColorAction() {
         lastTurnTime = micros();
         digitalWrite(ledPin, LOW); // turns off the LED for visualization of states
         Serial1.flush();
-        lapTargetYaw = turnTargetYaw;
+        //lapTargetYaw = turnTargetYaw;
         //findCenter();
         return;
       }
@@ -1261,17 +1751,27 @@ void forceRecentre() {
   // Aplicar la dirección del Yaw según el obstáculo
   if (lastSignature == SIGNATURE_GREEN && direction == -1) {
     setTargetYaw(lapTargetYaw - 16.0);
+    activateSoftCorrection();
+    forceCorrection = true;
+    return;
   } else if (lastSignature == SIGNATURE_RED && direction == +1) {
     setTargetYaw(lapTargetYaw + 16.0);
+        activateSoftCorrection();
+    forceCorrection = true;
+    return;
   } else if (lastSignature == SIGNATURE_GREEN && lapTurnCount == 0) {
     setTargetYaw(lapTargetYaw - 16.0);
+    activateSoftCorrection();
+    forceCorrection = true;
+    return;
   } else if (lastSignature == SIGNATURE_RED && lapTurnCount == 0) {
-    setTargetYaw(lapTargetYaw + 16.0);    
+    setTargetYaw(lapTargetYaw + 16.0);
+    activateSoftCorrection();
+    forceCorrection = true;
+    return;  
   } else {
     return;
   }
-  activateSoftCorrection();
-  forceCorrection = true;
   //lastUpdateTimeCorr = now;
 }
 
@@ -1280,7 +1780,7 @@ void recentreIfNeeded() {
  
   if (now - lastUpdateTimeCorr < 500) return;  // Ejecuta cada medio segundo para evitar drift del MPU
  
-    if (correctionApplied) {
+    if (correctionApplied || forceCorrection) {
       // digitalWrite(ledPin, HIGH);
       return;  // Ya se aplicó corrección
     }
@@ -1299,9 +1799,9 @@ void recentreIfNeeded() {
 
     if (lapTurnCount == 0) {
       if (lastSignature == SIGNATURE_GREEN) {
-        setTargetYaw(-18);
+        setTargetYaw(-16);
       } else {
-        setTargetYaw(18);
+        setTargetYaw(16);
       }
       activateSoftCorrection();
       // digitalWrite(ledPin, HIGH);
@@ -1310,7 +1810,7 @@ void recentreIfNeeded() {
       return;
     }
     if (lapTurnCount == 4 || lapTurnCount == 8) {
-      correctionAmount = 18.0;
+      correctionAmount = 16.0;
 
       // Aplicar la dirección del Yaw según el obstáculo
       if (lastSignature == SIGNATURE_GREEN) {
@@ -1324,7 +1824,7 @@ void recentreIfNeeded() {
       return;
     }
     // Verificar lectura válida del sonar (ping_cm devuelve 0 si no detecta eco o está fuera de rango)
-    if (distanceWall > 0 && distanceWall <= 18) {
+    if (distanceWall > 0 && distanceWall <= 28) {
       if (distanceFlag) {
         
         // Proporción lineal: a 10cm o menos -> factor 1.0 (12° max). A 50cm -> factor 0.0 (0°).
@@ -1357,9 +1857,9 @@ void recentreIfNeeded() {
     Serial.println(correctionAmount);
     */
   } 
-  else if (distanceWall > 18 && distanceWall != 0 && distanceWall < 50) {
+  else if (distanceWall > 28 && distanceWall != 0 && distanceWall < 50) {
     if (distanceFlag) {
-      correctionAmount = 14.0;
+      correctionAmount = 8.0;
 
       // Aplicar la dirección del Yaw según el obstáculo
       if (lastSignature == SIGNATURE_GREEN) {
@@ -1375,9 +1875,21 @@ void recentreIfNeeded() {
 
   lastUpdateTimeCorr = now;
 }
+/*
+void constrainYaw() {
+  if ((turnTargetYaw - lapTargetYaw) > 26) {
+    turnTargetYaw = lapTargetYaw + 26;
+    forceCorrection = true;
+    return;
+  } else if ((turnTargetYaw - lapTargetYaw) < -26) {
+    turnTargetYaw = lapTargetYaw - 26;
+    forceCorrection = true;
+    return;
+  }
+} */
 
 void resetYawCorrection() {
-  if (targetYaw == 18 || targetYaw == -18) {
+  if (targetYaw == 16 || targetYaw == -16) {
     setTargetYaw(0);
     correctionApplied = false;
     distanceFlag = false;
@@ -1540,6 +2052,19 @@ void handleEvasion() {
         break; 
       }
     }
+    /*
+    // EMERGENCY SIG CHANGE
+    if (activeSignature == SIGNATURE_RED && visionCommand == 'G') {
+      activeSignature = SIGNATURE_GREEN;
+      setSteeringAngle(SERVO_LEFT); // Evade green to the left
+      Serial.println("Obstacle is GREEN. Evading LEFT.");
+    }
+    if (activeSignature == SIGNATURE_GREEN && visionCommand == 'R') {
+      activeSignature = SIGNATURE_RED;
+      setSteeringAngle(SERVO_RIGHT); // Evade green to the left
+      Serial.println("Obstacle is RED. Evading RIGHT.");
+    }
+      */
     // 2. Condición de salida calculada directamente por la OpenMV
     if (visionCommand == 'D' || visionCommand == 'C') { 
       // 'D' significa que el bloque cruzó la zona segura. 
