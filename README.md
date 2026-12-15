@@ -95,6 +95,14 @@ For better comprehension please visit [**Previous Versions of our Robot**](./doc
 
 ---
 
+## Engineering Journal
+
+For the 2026 season, rules were changed to incorporate a required engineering journal into the WRO Future Engineers category, shifting focus toward how teams document their problem-solving, prototyping, and autonomous navigation logic alongside their physical robot's performance.
+
+* [Engineering Journal](./assets/FUTUREENGINEERS_JOURNAL_2026.pdf)
+
+---
+
 ## Photos and Videos
 
 * **Team Photos:** [View Photos](./t-photos/README.md)
@@ -140,13 +148,6 @@ Flowcharts, circuits, and relevant data graphs.
 * [Operation Flowcharts](./assets/flowcharts)
 * [Calibration Data Graphs](./assets/data_graphs/)
 * [Additional Hardware Photos](./assets/hardware_photos/)
-
----
-## Engineering Journal
-
-For the 2026 season, rules were changed to incorporate a required engineering journal into the WRO Future Engineers category, shifting focus toward how teams document their problem-solving, prototyping, and autonomous navigation logic alongside their physical robot's performance.
-
-* [Engineering Journal](./assets/FUTUREENGINEERS_JOURNAL_2026.pdf)
 
 ---
 
